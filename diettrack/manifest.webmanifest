@@ -1,0 +1,11 @@
+{
+  "name": "DietTrack AI",
+  "short_name": "DietTrack",
+  "description": "Acompanhe alimentação, calorias e hidratação com IA.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090e0d",
+  "theme_color": "#0b1110",
+  "lang": "pt-BR",
+  "icons": []
+}
