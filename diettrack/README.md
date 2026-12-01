@@ -8,25 +8,40 @@ Requer Node.js 22+.
 
 ```bash
 cd diettrack
-GEMINI_API_KEY="sua-chave" node server.js
+npm start
+```
+
+Para habilitar a IA, configure `GEMINI_API_KEY` no ambiente antes de iniciar:
+
+```bash
+GEMINI_API_KEY="sua-chave" npm start
 ```
 
 Abra `http://localhost:4173`.
 
-## Variáveis de ambiente
+## Deploy independente no Railway
 
+Crie um novo serviço apontando para este repositório e selecione a branch `diettrack-ai`. Configure **Root Directory** como `/diettrack`. O Railway detectará o `package.json` e executará `npm start`.
+
+Defina no serviço:
 - `GEMINI_API_KEY` — chave do Gemini, mantida somente no servidor.
 - `GEMINI_MODEL` — opcional; padrão `gemini-2.5-flash`.
-- `PORT` — opcional; padrão `4173`.
+- `PORT` — fornecida automaticamente pelo Railway.
 
-## Estado atual
+Não conecte esse serviço ao serviço de produção do Órbita. É um serviço separado.
 
-- PWA responsiva com dashboard de calorias, macros, açúcar e água.
-- Chat Gemini com extração estruturada de refeições e hidratação.
-- Registros armazenados localmente no dispositivo (localStorage).
+## O que já existe
+
+- Dashboard responsivo com calorias, saldo em relação à meta, macros, açúcar e hidratação.
+- Chat no backend com Gemini para estimar e registrar alimentos, água e atividade.
+- Remoção de registros alimentares.
+- Histórico local de até 60 dias e gráfico de calorias dos últimos 7 dias.
+- PWA instalável com ícone e cache básico offline.
 - Endpoint de saúde em `/api/health`.
-- API Gemini protegida no backend; a chave nunca é enviada ao navegador.
 
-## Próximas etapas
+## Limitações atuais
 
-Persistência em conta/banco de dados, autenticação, metas individualizadas, histórico e gráficos semanais, revisão das estimativas nutricionais e testes de integração. O dashboard ainda usa metas iniciais editáveis, não recomendações clínicas.
+- Os registros ficam no armazenamento local do navegador. Não sincronizam entre aparelhos e podem ser perdidos se os dados do navegador forem apagados.
+- Ainda não há login, banco de dados na nuvem, histórico de peso nem validação nutricional por base oficial.
+- A IA ainda precisa ser testada com uma chave Gemini real.
+- As metas de macros são valores iniciais no front-end, não recomendações clínicas.
