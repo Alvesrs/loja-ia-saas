@@ -7,5 +7,12 @@
   "background_color": "#090e0d",
   "theme_color": "#0b1110",
   "lang": "pt-BR",
-  "icons": []
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
