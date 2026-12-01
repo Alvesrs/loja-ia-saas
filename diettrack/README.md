@@ -35,7 +35,8 @@ Não conecte esse serviço ao serviço de produção do Órbita. É um serviço 
 - Dashboard responsivo com calorias, meta de consumo, saldo energético estimado a partir do gasto diário total informado, macros, açúcar e hidratação.
 - Registro de peso corporal com gráfico dos últimos registros.
 - Chat no backend com Gemini para estimar e registrar alimentos, água e atividade.
-- Remoção de registros alimentares.
+- Edição e remoção de registros alimentares.
+- Exportação e restauração manual de backup JSON dos registros locais, com validação do arquivo antes da importação.
 - Histórico local de até 60 dias e gráfico de calorias dos últimos 7 dias.
 - PWA instalável com ícone e cache básico offline.
 - Endpoint de saúde em `/api/health`.
