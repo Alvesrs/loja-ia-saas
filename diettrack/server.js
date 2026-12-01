@@ -12,11 +12,30 @@ function send(res, status, body, type='application/json; charset=utf-8') {
 }
 function readBody(req) {
   return new Promise((resolve, reject) => {
-    let raw = '';
-    req.on('data', chunk => { raw += chunk; if (raw.length > 30000) reject(new Error('Corpo muito grande')); });
-    req.on('end', () => { try { resolve(JSON.parse(raw || '{}')); } catch { reject(new Error('JSON inválido')); } });
-    req.on('error', reject);
+    let raw = '', settled = false;
+    req.on('data', chunk => {
+      if (settled) return;
+      raw += chunk.toString('utf8');
+      if (raw.length > 30000) { settled = true; reject(Object.assign(new Error('Corpo muito grande'), { statusCode:413 })); }
+    });
+    req.on('end', () => {
+      if (settled) return;
+      try { settled = true; resolve(JSON.parse(raw || '{}')); }
+      catch { settled = true; reject(Object.assign(new Error('JSON inválido'), { statusCode:400 })); }
+    });
+    req.on('error', err => { if (!settled) { settled = true; reject(err); } });
   });
+}
+const rateLimits = new Map();
+function checkRateLimit(req) {
+  const ip = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket.remoteAddress || 'unknown';
+  const now = Date.now(), windowMs = 60000, limit = 20;
+  let entry = rateLimits.get(ip);
+  if (!entry || now - entry.start >= windowMs) entry = { start:now, count:0 };
+  entry.count++;
+  rateLimits.set(ip,entry);
+  if (rateLimits.size > 1000) for (const [key,value] of rateLimits) if (now-value.start>=windowMs) rateLimits.delete(key);
+  return entry.count <= limit;
 }
 const system = `Você é DietTrack AI, assistente nutricional para registro alimentar. Converse em português brasileiro, com objetividade. Ajude a registrar alimentos, água e atividade física. Não invente quantidades: se faltarem, estime com transparência e sinalize que é estimativa ou faça uma pergunta curta quando a diferença for relevante. Não diagnostique nem prescreva dietas extremas.
 Sempre que a mensagem registrar comida ou bebida, retorne também um bloco estruturado JSON válido no formato:
@@ -25,6 +44,7 @@ Para apenas água, use items:[] e water_ml. Para conversa sem registro, use {"ty
 Na resposta, escreva primeiro uma frase natural curta e depois uma linha com exatamente <DIETTRACK_DATA> seguido do JSON. Use somente esses campos e números. Calorias/macros são estimativas; evite falsa precisão. `;
 
 async function handleChat(req, res) {
+  if (!checkRateLimit(req)) return send(res, 429, {error:'Limite temporário atingido. Aguarde um minuto e tente novamente.'});
   if (!process.env.GEMINI_API_KEY) return send(res, 503, { error:'GEMINI_API_KEY não configurada no servidor.' });
   const body = await readBody(req);
   const message = String(body.message || '').trim();
@@ -56,6 +76,9 @@ const server = http.createServer(async (req,res) => {
     if (!file.startsWith(ROOT + path.sep) && file !== path.join(ROOT,'index.html')) return send(res,403,{error:'Acesso negado.'});
     fs.readFile(file,(err,content)=> err ? send(res,404,{error:'Não encontrado.'}) : send(res,200,content,MIME[path.extname(file)]||'application/octet-stream'));
   } catch (err) {
+    if (err.statusCode === 400 || err.statusCode === 413) {
+      if (!res.headersSent) return send(res,err.statusCode,{error:err.message});
+    }
     console.error('[diettrack]',err);
     if (!res.headersSent) send(res,500,{error:'Erro interno.'});
   }
