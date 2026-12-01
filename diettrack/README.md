@@ -32,7 +32,8 @@ Não conecte esse serviço ao serviço de produção do Órbita. É um serviço 
 
 ## O que já existe
 
-- Dashboard responsivo com calorias, saldo em relação à meta, macros, açúcar e hidratação.
+- Dashboard responsivo com calorias, meta de consumo, saldo energético estimado a partir do gasto diário total informado, macros, açúcar e hidratação.
+- Registro de peso corporal com gráfico dos últimos registros.
 - Chat no backend com Gemini para estimar e registrar alimentos, água e atividade.
 - Remoção de registros alimentares.
 - Histórico local de até 60 dias e gráfico de calorias dos últimos 7 dias.
@@ -41,7 +42,8 @@ Não conecte esse serviço ao serviço de produção do Órbita. É um serviço 
 
 ## Limitações atuais
 
-- Os registros ficam no armazenamento local do navegador. Não sincronizam entre aparelhos e podem ser perdidos se os dados do navegador forem apagados.
+- Os registros de alimentação, hidratação e peso ficam no armazenamento local do navegador, com retenção de até 60 dias. Não sincronizam entre aparelhos e podem ser perdidos se os dados do navegador forem apagados.
+- O saldo energético só é calculado depois de informar uma estimativa do gasto energético total diário. Calorias de exercício registradas pela IA são mostradas separadamente e não são somadas automaticamente ao gasto total.
 - Ainda não há login, banco de dados na nuvem, histórico de peso nem validação nutricional por base oficial.
 - A IA ainda precisa ser testada com uma chave Gemini real.
 - As metas de macros são valores iniciais no front-end, não recomendações clínicas.
