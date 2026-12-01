@@ -8,7 +8,7 @@ const MIME = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf
 
 function send(res, status, body, type='application/json; charset=utf-8') {
   res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Content-Type-Options':'nosniff' });
-  res.end(typeof body === 'string' ? body : JSON.stringify(body));
+  res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
 }
 function readBody(req) {
   return new Promise((resolve, reject) => {
